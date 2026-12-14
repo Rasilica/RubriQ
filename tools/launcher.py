@@ -3,6 +3,7 @@
 # This is a standalone start script that talks to the user on the console.
 # ruff: noqa: T201, INP001
 
+import argparse
 import os
 import socket
 import sys
@@ -54,12 +55,12 @@ def announce(is_started: Callable[[], bool]) -> None:
     _ = webbrowser.open(URL)
 
 
-def main() -> int:
+def main(mode: str | None = None) -> int:
     if not port_is_free(PORT):
         print(f"이미 실행 중이거나 {PORT}번 포트를 다른 프로그램이 사용 중입니다.")
         print("열려 있는 RubriQ 실행 창을 닫은 뒤 다시 실행해 주세요.")
         return 1
-    os.environ["RUBRIQ_MODE"] = choose_mode(input)
+    os.environ["RUBRIQ_MODE"] = mode if mode is not None else choose_mode(input)
     sys.path.insert(0, str(SOURCE))
     import uvicorn  # noqa: PLC0415 -- the menu should appear before the slow imports.
 
@@ -72,4 +73,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description="Run RubriQ locally.")
+    _ = parser.add_argument("--mode", choices=tuple(MODES.values()))
+    raise SystemExit(main(parser.parse_args().mode))

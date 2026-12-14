@@ -3,6 +3,9 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
+set "MODE=demo"
+if /i "%~1"=="real" set "MODE=real"
+
 rem Everything is installed inside this folder. Nothing is added to PATH.
 set "PYTHONUTF8=1"
 set "UV_UNMANAGED_INSTALL=%~dp0.tools"
@@ -18,10 +21,11 @@ if not exist "%UV%" (
 if not exist "%UV%" goto failed
 
 echo [2/2] Preparing RubriQ. The first run can take a few minutes...
-"%UV%" sync --frozen --no-dev
+rem Use Python 3.13 wheels on Windows, including ARM64.
+"%UV%" sync --frozen --no-dev --python 3.13
 if errorlevel 1 goto failed
 
-"%UV%" run --frozen --no-dev python tools\launcher.py
+"%UV%" run --frozen --no-dev --python 3.13 python tools\launcher.py --mode "%MODE%"
 if errorlevel 1 goto failed
 exit /b 0
 
